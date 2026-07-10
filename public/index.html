@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket.io Chat App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<div class="chat-container">
+
+    <div class="chat-box">
+
+        <ul id="messages"></ul>
+
+    </div>
+
+    <div class="online-box">
+
+        <h3>Online</h3>
+
+        <ul id="online-users"></ul>
+
+    </div>
+
+</div>
+<body>
+
+    <!-- MÀN HÌNH 1: JOIN -->
+    <div id="join-screen">
+        <div class="box">
+            <h2>Tham gia Chat</h2>
+            <input type="text" id="username" placeholder="Nhập tên của bạn...">
+            <button id="joinBtn">Vào Chat</button>
+        </div>
+    </div>
+
+
+    <div id="typing-status"></div>
+
+    
+    <!-- MÀN HÌNH 2: CHAT (Mặc định sẽ ẩn đi) -->
+    <div id="chat-screen" style="display: none;">
+        <div class="chat-container">
+            <h2>Phòng Chat: <span id="display-username"></span></h2>
+            
+            <ul id="messages"></ul>
+
+            <div class="input-group">
+                <input type="text" id="message" placeholder="Nhập tin nhắn..." autocomplete="off">
+                <button id="sendBtn">Gửi</button>
+            </div>
+            
+            <button id="leaveBtn" style="margin-top: 10px;">Thoát</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
