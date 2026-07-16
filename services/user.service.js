@@ -10,10 +10,6 @@ exports.join = (socket, io, data) => {
     updateOnlineUsers(io);
     console.log(`${data.username} vừa truy cập`);
     // console.log(socket.id, data.username);
-
-    socket.broadcast.emit("user-joined", {
-      username: data.username,
-    });
 };
 
 exports.disconnect = (socket, io, data) => {
@@ -24,7 +20,4 @@ exports.disconnect = (socket, io, data) => {
     userStore.removeUser(socket.id);
 
     updateOnlineUsers(io);
-    socket.broadcast.emit("user-left", {
-      username,
-    });
 };

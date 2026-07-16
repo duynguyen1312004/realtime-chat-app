@@ -21,6 +21,7 @@ const leaveBtn = document.getElementById("leaveBtn");
 let username = "";
 joinBtn.addEventListener("click", () => {
   const name = usernameInput.value.trim();
+
   if (!name) {
     return;
   }
@@ -28,6 +29,13 @@ joinBtn.addEventListener("click", () => {
   // Gửi tên người dùng lên server (nếu cần)
   socket.emit("join", {
     username: name,
+  });
+  const roomName = roomSelect.value;
+  if(!roomName){
+    return;
+  }
+  socket.emit("join-room", {
+    roomName
   });
   // Hiển thị tên lên giao diện chat
   displayUsername.innerText = name;
