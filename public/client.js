@@ -31,11 +31,11 @@ joinBtn.addEventListener("click", () => {
     username: name,
   });
   const roomName = roomSelect.value;
-  if(!roomName){
+  if (!roomName) {
     return;
   }
   socket.emit("join-room", {
-    roomName
+    roomName,
   });
   // Hiển thị tên lên giao diện chat
   displayUsername.innerText = name;
@@ -78,12 +78,12 @@ sendBtn.addEventListener("click", () => {
     return;
   }
   socket.emit("chat-message", {
-    message
+    message,
   });
   messageInput.value = "";
 });
 
-socket.on("chat-message", (data) => {
+function addMessage(data) {
   const li = document.createElement("li");
 
   li.textContent = `${data.username}: ${data.message}`;
@@ -91,6 +91,10 @@ socket.on("chat-message", (data) => {
   li.classList.add("user-message");
 
   messagesList.appendChild(li);
+}
+
+socket.on("chat-message", (data) => {
+  addMessage(data);
 });
 
 socket.on("user-left", (data) => {
@@ -122,4 +126,15 @@ socket.on("typing", (data) => {
 // Khi nhấn nút "Thoát" (để quay lại màn hình cũ)
 leaveBtn.addEventListener("click", () => {
   location.reload(); // Cách nhanh nhất là load lại trang
+});
+
+function clearMessage() {
+  messagesList.innerHTML = "";
+}
+
+socket.on("message-history", (history) => {
+  clearMessage();
+  for (const message of history) {
+    addMessage(message);
+  }
 });

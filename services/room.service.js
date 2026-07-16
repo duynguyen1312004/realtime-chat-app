@@ -1,5 +1,6 @@
 const roomStore = require("../stores/room.store");
 const userStore = require("../stores/user.store");
+const messageStore = require("../stores/message.store");
 
 function getUsernamesInRoom(roomName) {
   const usernames = [];
@@ -24,8 +25,12 @@ exports.joinRoom = (socket, io, data) => {
   }
 
   socket.join(roomName);
+
   console.log(socket.rooms);
   roomStore.addMember(roomName, socket.id);
+
+  const history = messageStore.getMessages(roomName);
+  socket.emit("message-history", history.slice(-20));
 
   const usernames = getUsernamesInRoom(roomName);
   io.to(roomName).emit("room-members", usernames);
