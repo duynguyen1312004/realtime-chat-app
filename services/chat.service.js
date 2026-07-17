@@ -17,6 +17,7 @@ exports.sendMessage = (socket, io, data) => {
     username: username,
     message: data.message,
     timestamp: Date.now(),
+    edited: false,
   };
   messageStore.addMessage(roomName, messageData);
   // console.log(messageStore.getMessages(roomName));

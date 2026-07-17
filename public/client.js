@@ -8,7 +8,8 @@ const chatScreen = document.getElementById("chat-screen");
 const messageInput = document.getElementById("message");
 const sendBtn = document.getElementById("sendBtn");
 const messagesList = document.getElementById("messages");
-const displayUsername = document.getElementById("display-username");
+// const displayUsername = document.getElementById("display-username");
+const displayRoom = document.getElementById("display-room");
 
 const onlineList = document.getElementById("online-users");
 
@@ -38,7 +39,7 @@ joinBtn.addEventListener("click", () => {
     roomName,
   });
   // Hiển thị tên lên giao diện chat
-  displayUsername.innerText = name;
+  displayRoom.innerText = roomName;
 
   // ẨN màn hình Join, HIỆN màn hình Chat
   joinScreen.style.display = "none";
@@ -85,11 +86,47 @@ sendBtn.addEventListener("click", () => {
 
 function addMessage(data) {
   const li = document.createElement("li");
-
-  li.textContent = `${data.username}: ${data.message}`;
-
+  li.dataset.messageId = data.id;
   li.classList.add("user-message");
+  //tạo các span
+  const usernameSpan = document.createElement("span");
+  const messageSpan = document.createElement("span");
+  const editedSpan = document.createElement("span");
 
+  //gán class
+  usernameSpan.classList.add("username");
+  messageSpan.classList.add("message");
+  editedSpan.classList.add("edited");
+  //gán nội dung
+  usernameSpan.textContent = data.username;
+  messageSpan.textContent = data.message;
+  if (data.edited) {
+    editedSpan.textContent = "(đã chỉnh sửa)";
+  }
+  const separator = document.createTextNode(": ");
+  li.appendChild(usernameSpan);
+  li.appendChild(separator);
+  li.appendChild(messageSpan);
+  li.appendChild(editedSpan);
+  if (data.username === username) {
+    const editBtn = document.createElement("button");
+
+    editBtn.textContent = "Sửa";
+    editBtn.addEventListener("click", () => {
+      const newMessage = prompt("Nhập nội dung mới:", data.message);
+      if (newMessage === null) {
+        return;
+      }
+      if (!newMessage.trim()) {
+        return;
+      }
+      socket.emit("edit-message", {
+        messageId: li.dataset.messageId,
+        message: newMessage.trim(),
+      });
+    });
+    li.appendChild(editBtn);
+  }
   messagesList.appendChild(li);
 }
 
@@ -137,4 +174,14 @@ socket.on("message-history", (history) => {
   for (const message of history) {
     addMessage(message);
   }
+});
+socket.on("message-updated", (data) => {
+  const li = document.querySelector(`[data-message-id="${data.id}"]`);
+  if (!li) {
+    return;
+  }
+  const messageSpan = li.querySelector(".message");
+  const editedSpan = li.querySelector(".edited");
+  messageSpan.textContent = data.message;
+  editedSpan.textContent = data.edited ? "(đã chỉnh sửa)" : "";
 });
