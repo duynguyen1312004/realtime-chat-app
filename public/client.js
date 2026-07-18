@@ -110,7 +110,6 @@ function addMessage(data) {
   li.appendChild(editedSpan);
   if (data.username === username) {
     const editBtn = document.createElement("button");
-
     editBtn.textContent = "Sửa";
     editBtn.addEventListener("click", () => {
       const newMessage = prompt("Nhập nội dung mới:", data.message);
@@ -126,9 +125,32 @@ function addMessage(data) {
       });
     });
     li.appendChild(editBtn);
+
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.textContent = "xóa";
+    deleteBtn.addEventListener("click", () => {
+      const confirmDelete = confirm("Bạn có chắc muốn xóa tin nhắn này?");
+      if (!confirmDelete) {
+        return;
+      }
+      console.log("Đã bấm nút xóa", li.dataset.messageId);
+      socket.emit("delete-message", {
+        messageId: li.dataset.messageId,
+      });
+    });
+    li.appendChild(deleteBtn);
   }
   messagesList.appendChild(li);
 }
+
+socket.on("message-deleted", (data) => {
+  const li = document.querySelector(`[data-message-id="${data.messageId}"]`);
+  if (!li) {
+    return;
+  }
+  li.remove();
+});
 
 socket.on("chat-message", (data) => {
   addMessage(data);

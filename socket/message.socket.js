@@ -5,6 +5,10 @@ const registerMessageEvents = (socket, io) => {
     console.log("Đã nhận edit-message", data);
     messageController.handleEditMessage(socket, io, data);
   });
+  socket.on("delete-message", (data) => {
+    console.log("Đã nhận delete-message", data);
+    messageController.handleDeleteMessage(socket, io, data);
+  });
 };
 
 module.exports = registerMessageEvents;
